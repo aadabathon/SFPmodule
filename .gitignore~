@@ -1,5 +1,0 @@
-# no need to include schematics in repo
-docs/*
-PCB_workdir/*
-
-#what else...

@@ -1,4 +1,12 @@
-# no need to include schematics in repo
+# Altium project and fab outputs stay local (build the JLC zip with tools/jlc_package.py)
 PCB_workdir/*
 *.pptx
-#what else...
+
+# editor backups
+*~
+*.un~
+*.swp
+
+# SamacSys library-download byproducts
+Docs/license.txt
+Docs/version.bin

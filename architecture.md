@@ -6,7 +6,9 @@ active deliverable), the board revision plan, and two deferred subsystems (FPGA 
 on-board MCU firmware) that are documented for future reference but are **not** in the current
 scope.
 
-Status: mk1 routed and DRC-substantially-clean. mk2 (10 Gb/s) in progress.
+Status (Dec 2026): mk2 fabbed and working at 1G; 10G not yet tested. mk3 scope is in
+[designs/mk3_prospect.md](designs/mk3_prospect.md). Where this document and README.md disagree on
+mk2 details, README.md is current.
 
 ---
 
@@ -52,22 +54,21 @@ low-speed control/management pins on a header so any host or dev board can manag
 ### Blocks
 
 - **SFP cage / connector** — Samtec SFPK-SL (solder, edge-mount; body overhangs the board edge).
-- **Power** — single +3.3 V rail in through the header, split through a pi-filter (L1/L2 series
-  inductors, C1 bulk, C2/C3 bypass) into the module's VccT and VccR to isolate TX-side supply
-  noise from the RX-side supply. No on-board regulator; power is provided by whatever drives
-  the header.
+- **Power** — Vin in through the header, regulated to 3.3 V by an ST LD29150DT33 LDO (U1), then
+  split through a pi-filter (L1/L2 series inductors, C1 bulk, C2/C3 bypass) into the module's
+  VccT and VccR to isolate TX-side supply noise from the RX-side supply.
 - **High-speed data** — the two differential pairs (TD±, RD±) route from the cage to four SMA
   coax connectors, which carry the signals out to the experimental laser and detector.
 - **Low-speed control** — TX_DISABLE, TX_FAULT, RX_LOS, MOD_ABS, and the I2C bus (SCL/SDA, with
-  pull-ups) break out to an 8-pin header (P1: +3V3, GND, SDA, SCL, TX_DIS, TX_FLT, RX_LOS,
+  pull-ups) break out to an 8-pin header (H1: Vin, GND, SDA, SCL, TX_DIS, TX_FLT, RX_LOS,
   MOD_ABS). Any host/dev board plugs in here to manage the module. No MCU on the board.
 - **Ground** — all VeeT/VeeR/SHIELD pins tie to the ground plane/pours; not individually routed.
 
 ### Stackup (4-layer)
 
 4 layers, required at 10 Gb/s for controlled 100 Ω differential impedance and a continuous
-ground reference under the high-speed pairs. Final arrangement to be confirmed against the fab's
-impedance calculator; two candidates:
+ground reference under the high-speed pairs. mk2 uses **Signal / GND / 3V3 / cGND** on the
+JLCPCB 4-layer stackup (see README.md). The two candidates considered before that:
 
 - **Signal / GND / PWR / Signal** — textbook high-speed stackup (Rob's/Grok's suggestion).
 - **Signal / GND / GND / Signal** — symmetric double-ground variant; likely preferable here
@@ -82,11 +83,13 @@ through the prepreg.
 - **mk1 — complete.** Carrier routed, 4-layer, DRC substantially clean (remaining items:
   inherent SFP solder-mask slivers, cosmetic silkscreen, diff-pair length match). Validates the
   SFP-to-coax path and the overall layout.
-- **mk2 — in progress, 10 Gb/s. Deliverable target 2026-07-17.** Refined carrier; task list
-  below.
-- **mk3 — deferred.** Potential on-board integration of the laser driver and detector/TIA,
-  gated on obtaining the part numbers and any existing driver-IC / TIA reference designs. CDR
-  (e.g. SY87701L) footprint provision also belongs to this stage.
+- **mk2 — fabbed Oct 2026, 10 Gb/s design.** Refined carrier; the task list below was the mk2
+  plan. Brought up 2026-12-02: clean output at 1G with copper and 1550 nm fiber modules; 10G
+  not yet tested.
+- **mk3 — next.** mk2 fixes (SMA hole-to-edge, JLC-assembled SFP connector, LDO output cap),
+  plus whichever of the deferred blocks the research needs: on-board laser driver and
+  detector/TIA, CDR (e.g. SY87701L), MCU. Gated on the laser/detector part numbers and
+  datasheets. See [designs/mk3_prospect.md](designs/mk3_prospect.md).
 
 ### mk2 Task List
 
@@ -232,16 +235,17 @@ FAULT  --(operator reset)-----------------> INIT
 ## Repository Layout
 
 ```
-sfp-carrier/
-  docs/
-    architecture.md          (this file)
-    interface-summary.md     (datasheet pinout / supply / control summary)
-    mk1-review.pdf           (layer plots, 3D, schematics — sent to Rob)
-  hardware/
-    <altium project>         (schematics, PCB, footprint library)
-  rtl/                       (deferred — FPGA BERT, if pursued)
-  fw/                        (deferred — on-board MCU firmware, if pursued)
+SFPmodule/
+  README.md                  (current mk2 specs, BOM, design rules)
+  architecture.md            (this file)
+  Docs/                      (datasheets, original concept deck, MK2_BOM.xlsx)
+  designs/                   (mk1/mk2 review PDFs, mk3_prospect.md)
+  Screenshots/               (renders, impedance-calculator screenshots)
+  tools/jlc_package.py       (builds and checks the JLCPCB upload zip)
+  PCB_workdir/               (Altium project and fab outputs; not tracked)
 ```
+
+Not created yet: `rtl/` (FPGA BERT) and `fw/` (on-board MCU firmware), both deferred.
 
 ## Scope Boundaries
 
