@@ -39,14 +39,14 @@ Rob's June deck (SFPpcb.pptx) scoped a TX/RX board that bridges a standard SFP+ 
 
 ## mk3: fix what mk2 taught us
 
-Five fixes are known now, and none of them changes the architecture.
+Five fixes are known now, and none of them changes the architecture. Exact coordinates, parts and Altium steps are in [mk3_changes.md](mk3_changes.md).
 
 | Problem on mk2 | Cause | mk3 fix |
 | --- | --- | --- |
-| SMA ground pins won't seat without filing | The outline was redrawn between the Aug 11 and Aug 28 outputs (3.360" to 3.350" long) but the SMA holes didn't move, so they now sit 0.010" too deep: 4.91 mm from the edge against the Würth spec of 4.67 ± 0.05 mm. JLC matched the drawing: 3.350" designed, 3.350" measured. | Holes back at 4.67 mm, biased 0.1–0.2 mm toward a gap so JLC's routing tolerance can't block seating. Waive copper-to-edge at the SMA pads. |
+| SMA ground pins won't seat without filing | The outline was redrawn between the Aug 11 and Aug 28 outputs (3.360" to 3.350" long) but the SMA holes didn't move, so they now sit 0.010" too deep: 4.91 mm from the edge against the Würth spec of 4.67 ± 0.05 mm. JLC matched the drawing: 3.350" designed, 3.350" measured. | Outline redrawn with the edge 4.57 mm from the holes: Würth's 4.67 less 0.10 mm, so JLC's ±0.2 mm routing tolerance can't block seating. Waive copper-to-edge at the SMA pads. |
 | One board lost to hand-soldering the SFP connector | Fine-pitch connector soldered by hand | JLC assembles the SFP connector, at least |
 | JLC audit failed with "drill file missing" | The fab zips held Gerbers only | Build the zip with `tools/jlc_package.py`, which checks drill, outline and SMA hole-to-edge |
-| LDO may oscillate (not yet seen on hardware) | The LD29150 wants about 1 Ω or more of output-cap ESR (datasheet Fig. 18); C5 is a 10 µF X7R MLCC | An output cap in the stable ESR window, e.g. tantalum. First, scope the mk2 3.3 V rail. |
+| LDO may oscillate (not yet seen on hardware) | The LD29150 wants 1 Ω or more of output-cap ESR (datasheet Fig. 18); C5 and C1 are both 10 µF X7R MLCCs on the LDO output | C5 → 10 µF tantalum, C1 → no-fit. First, scope the mk2 3.3 V rail. |
 | 0.13 mm spike at one outline corner | Left over from the same outline redraw | Clean up the outline |
 
 Not a layout change: put SMA connector savers on every board, since a bad cable already killed one SMA.

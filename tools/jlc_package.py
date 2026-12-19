@@ -21,7 +21,7 @@ Checks (any FAIL blocks the build unless --force; exit code 1 on any FAIL):
   - board outline is closed; outline segments shorter than --min-seg are flagged
   - every drill hit lies inside the outline (catches drill/Gerber origin or unit mismatch)
   - edge-referenced holes sit at their datasheet distance from the board edge
-    (default: Wurth 60312202111562 SMA legs, 1.39 mm holes, 4.67 +/- 0.05 mm)
+    (default: Wurth 60312202111562 SMA legs, 1.39 mm holes, mk3 target 4.57 +/- 0.05 mm)
 """
 import argparse
 import math
@@ -36,7 +36,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_INPUT = os.path.join(REPO, 'PCB_workdir', 'PCB_Project', 'Project Outputs for SFP_Project')
 
 # (label, hole diameter mm, hole-centre-to-board-edge distance mm, tolerance mm)
-DEFAULT_EDGE_HOLES = [('SMA S1-S4 legs (Wurth 60312202111562)', 1.39, 4.67, 0.05)]
+# Wurth asks for 4.67 +/- 0.05. mk3 targets 0.10 mm less: JLC's regular CNC routing tolerance
+# is +/-0.2 mm, and an edge routed long stops the connector seating (mk2 was +0.24 and had to
+# be filed), while an edge routed short only leaves a small gap at the launch.
+# See designs/mk3_changes.md. For Wurth's own figure: --no-default-edge-holes --edge-hole "SMA=1.39,4.67,0.05"
+DEFAULT_EDGE_HOLES = [('SMA S1-S4 legs (Wurth 60312202111562, mk3 target)', 1.39, 4.57, 0.05)]
 DIA_MATCH = 0.005  # mm; keeps the 1.39 mm SMA holes apart from the 1.40 mm header holes
 
 GERBER_EXT = re.compile(r'^(GTL|GBL|GTS|GBS|GTO|GBO|GTP|GBP|GKO|GM\d*|G\d+|GP\d+)$')
@@ -512,7 +516,7 @@ def main(argv=None):
                 continue
             ds = sorted(launch_edge_dist(h, hs, edges) for h in hs)
             span = f'{ds[0]:.3f}' if ds[-1] - ds[0] < 0.0005 else f'{ds[0]:.3f}-{ds[-1]:.3f}'
-            if all(abs(v - dist) <= tol for v in ds):
+            if all(abs(v - dist) <= tol + 1e-6 for v in ds):
                 r.ok(f'{label}: {len(hs)} holes at {span} mm from edge (spec {dist} +/- {tol})')
             else:
                 worst = max(ds, key=lambda v: abs(v - dist))

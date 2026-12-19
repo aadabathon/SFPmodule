@@ -84,8 +84,9 @@ inductors, C1 bulk, C2/C3 bypass) into the module's **VccT** and **VccR** to iso
 supply noise from the RX side.
 
 > The LD29150 datasheet (Fig. 18) wants roughly 1 Ω or more of output-cap ESR for stability;
-> mk2's C5 is an X7R MLCC with milliohm ESR. Not yet seen to oscillate on hardware — check the
-> 3.3 V rail on a scope, and fix C5 on mk3.
+> mk2's C5 and C1 (both on the LDO output) are X7R MLCCs with milliohm ESR. Not yet seen to
+> oscillate on hardware — check the 3.3 V rail on a scope. mk3 fix: C5 → tantalum, C1 no-fit
+> (see [designs/mk3_changes.md](designs/mk3_changes.md)).
 
 ---
 
@@ -138,7 +139,8 @@ Full BOM: [Docs/MK2_BOM.xlsx](Docs/MK2_BOM.xlsx).
 
 ```
 Docs/          datasheets, the original concept deck (PDF), MK2_BOM.xlsx
-designs/       review PDFs for mk1/mk2, mk3_prospect.md (mk2 results, mk3 fixes, 10G test plan)
+designs/       review PDFs for mk1/mk2, mk3_prospect.md (mk2 results, mk3 fixes, 10G test plan),
+               mk3_changes.md (exact mk3 fix list)
 Screenshots/   board renders and impedance-calculator screenshots
 tools/         jlc_package.py — builds and checks the JLCPCB upload zip
 architecture.md  system-level architecture and deferred subsystems
