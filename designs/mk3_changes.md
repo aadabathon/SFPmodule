@@ -1,15 +1,18 @@
 # SFP+ carrier: mk3 change list (known fixes)
 
-Dec 18, 2026 · fixes that don't depend on Rob's architecture decisions
+Dec 18, 2026 · updated Dec 19 · fixes that don't depend on Rob's architecture decisions
 
-Three changes in Altium and one in the fab flow. All numbers come from the mk2 fab outputs (Aug 28 run), the mk2 schematic and BOM, and the part datasheets. The open architecture calls (SMA shell net, GND-to-cGND bond, trace geometry, deferred blocks) are listed in [mk3_prospect.md](mk3_prospect.md), not here.
+Layout and schematic fixes, plus one in the fab flow. All numbers come from the mk2 fab outputs (Aug 28 run), the mk2 schematic and BOM, and the part datasheets. Items 5–7 turned up while porting mk2 to KiCad 9 and are checked against Altium's own outputs. The open architecture calls (SMA shell net, GND-to-cGND bond, trace geometry, deferred blocks) are listed in [mk3_prospect.md](mk3_prospect.md), not here.
 
 | # | Fix | Change | Status |
 | --- | --- | --- | --- |
 | 1 | SMA edge and corner spike | Redraw the outline as a rectangle with the SMA edge at y = 109.750 | Dry run passes the checker |
 | 2 | LDO output capacitance | C5 → 10 µF tantalum, C1 → no-fit | Scope a mk2 3.3 V rail first |
-| 3 | JLC assembles the board | Clean up part parameters, add LCSC numbers, output BOM + CPL | BOM mapped below |
+| 3 | JLC assembles the board | Clean up part parameters, add LCSC numbers, output BOM + CPL | BOM mapped below; needs item 6 first |
 | 4 | Drill missing from the fab zip | `tools/jlc_package.py` builds and checks the zip | Done; checker now enforces the mk3 SMA target |
+| 5 | GND via 0.010 mm from RX_LOS on L3 | Move the via or the L3 track to clear the 0.09 mm rule | In the fabbed mk2 boards; check one for a short |
+| 6 | Board says L1/L2 are a 6.8 µH Würth part | Push the schematic's 1 µH Murata part to the board; fix the C1/C4 values | Fix before generating the JLC BOM |
+| 7 | TX_DIS via 0.173 mm from the left edge | Move it in at least 0.13 mm | |
 
 ## 1. Board outline: SMA edge and corner spike
 
@@ -69,6 +72,7 @@ The 1 µH inductors don't help here either. At the loop's frequencies (kHz to a 
 - C5: Value = 10 uF, but Comment and Manufacturer Part Number = CC1206KRX7R8BB104, which is the 0.1 µF part, and the Digikey Description says 0.1 µF.
 - C4: Value = 1 uF, Capacitance = 0.33 uF, and the descriptions say 100 nF. The MPN, 12065C105KAT2A, is the 1 µF part.
 - The Altium BOM output folds C1–C5 into one line with a stray KEMET C1206C104K3RAC as manufacturer. That's why `MK2_BOM.xlsx` had to be fixed by hand.
+- The board's own fields have drifted too: see item 6 in section 5.
 
 ## 3. JLC assembles the board
 
@@ -83,7 +87,7 @@ If JLC places J1, it might as well place everything. JLC needs two files: a BOM 
 | C2, C3 | 100 nF X7R 1206 | [C82601](https://jlcpcb.com/partdetail/YAGEO-CC1206KRX7R9BB104/C82601) | CC1206KRX7R8BB104 isn't on LCSC; C82601 is the 50 V version of the same part |
 | C4 | 12065C105KAT2A, 1 µF X7R 1206 | [C597505](https://www.lcsc.com/product-detail/C597505.html) | |
 | R1–R5 | RC1206FR-0710KL, 10 kΩ 1206 | [C132649](https://www.lcsc.com/product-detail/C132649.html) | |
-| L1, L2 | DFE252012P-1R0M=P2, 1 µH 1008 | [C882955](https://www.lcsc.com/product-image/C882955.html) | Not the DFE252012**PD** variant |
+| L1, L2 | DFE252012P-1R0M=P2, 1 µH 1008 | [C882955](https://www.lcsc.com/product-image/C882955.html) | Not the DFE252012**PD** variant. The mk2 board fields say Würth 744762368A (6.8 µH): fix first (section 5, item 6) |
 | U1 | LD29150DT33R, DPAK | [C155674](https://lcsc.com/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_STMicroelectronics-LD29150DT33R_C155674.html) | |
 | J1 | Samtec SFPK-SL, cage + connector kit | [C20691304](https://lcsc.com/product-detail/Edgeboard-Connectors_Samtec-SFPK-SL_C20691304.html) | Through-hole solder posts. LCSC had about 5 in stock; otherwise JLC global sourcing from DigiKey |
 | S1–S4 | Würth 60312202111562 SMA | not on LCSC | Global sourcing, or solder them yourself after delivery (easy, and JLC handling of edge-launch parts is unverified) |
@@ -97,6 +101,37 @@ Done. `tools/jlc_package.py` puts the drill file in the zip, and as of this chan
 
 Not a layout change, but still on the list: SMA connector savers on every board.
 
+## 5. Found in the KiCad port
+
+Porting mk2 to KiCad 9 (Dec 19) meant comparing the KiCad outputs against Altium's Aug 28 Gerbers layer by layer (`tools/gerber_diff.py`). Outline, drill, mask and paste match exactly, and copper matches to within 2.5 µm. The KiCad DRC turned up three problems that are in the fabbed mk2 boards. Each one is checked below against Altium's own Gerbers, drill file or DRC report.
+
+### Item 5: GND via 0.010 mm from RX_LOS on L3
+
+On L3 (Inner Layer 2, the 3V3 plane layer), the RX_LOS track runs along x = 37.663 from y = 66.585 to 74.780, 0.254 mm wide. A GND via at (38.100, 69.215) has a 0.6 mm pad on that layer. Edge to edge, that's 0.437 − 0.127 − 0.300 = 0.010 mm against the 0.09 mm rule. Altium's DRC flagged it in the 14:29 run ("0.01mm < 0.09mm"), and it was still there in the 16:28 board that went to fab.
+
+If it shorted at fab, RX_LOS reads stuck low, which means "signal present", whatever the receiver sees. Data still passes, so a data test won't catch it.
+
+**On mk2 boards now:** power a board with no module in the cage. RX_LOS (J1 pin 8) should sit at 3.3 V through R5. 0 V means it's shorted.
+
+**mk3:** move the track or the via at least 0.08 mm apart; more if there's room. Run DRC and expect zero clearance hits other than the known waivers.
+
+### Item 6: the board's L1/L2 part isn't the one in the schematic
+
+- **Schematic and mk2 BOM:** Murata DFE252012P-1R0M=P2, 1 µH, 3.2 A, 42 mΩ, footprint FP-DFE252012C-IPC_B. mk2 was built with this part.
+- **Board:** footprint WE-RFI_1008 (pads 0.9 × 2.2 mm at 2.1 mm centres), part field 744762368A. That's a Würth WE-RFI **6.8 µH, 165 mA, 2.8 Ω max** inductor. The part was changed in the schematic and never pushed to the board.
+
+It hasn't bitten yet, because mk2's BOM was written by hand from the schematic. A JLC BOM generated from the board would order the Würth part. A 1 W module, the top of SFF-8431's lowest power level, draws about 300 mA from 3.3 V, so roughly 150 mA per rail. That's right at the Würth part's 165 mA rating, and 2.8 Ω drops 0.42 V at that current.
+
+The capacitor values on the board are stale too. C1 and C4 both say CC1206KRX7R8BB104, the 0.1 µF part. The schematic has C1 as a 10 µF part (CC1206KKX7R8BB106) and C4 as a 1 µF part (12065C105KAT2A).
+
+**mk3:** push the schematic to the board (Altium: *Design » Update PCB Document*; KiCad: *Update PCB from Schematic*) and check that L1/L2 come across as the Murata part. Choose the footprint on purpose. mk2 fitted the Murata part on the Würth land pattern, but check the pads against Murata's recommended land before keeping it. Before uploading, check that the generated BOM says DFE252012P / C882955 for L1/L2 and 1 µF for C4.
+
+### Item 7: TX_DIS via 0.173 mm from the left edge
+
+The via at (25.808, 77.343) has a 0.711 mm hole and a 1.27 mm pad on all four copper layers. The pad edge is 0.173 mm from the x = 25.000 edge; the hole edge is 0.452 mm in. With JLC's ±0.2 mm routing tolerance, the router can clip the pad ring. It can't reach the hole.
+
+**mk3:** move the via at least 0.13 mm right (x ≥ 25.935), so the pad clears the 0.3 mm copper-to-edge rule, if the routing around it allows. Or use a smaller pad.
+
 ## Sources
 
 - [LD29150 datasheet](https://www.st.com/resource/en/datasheet/ld29150.pdf), Fig. 18 (also `Docs/DPAK-3.3.pdf`)
@@ -104,3 +139,5 @@ Not a layout change, but still on the list: SMA connector savers on every board.
 - SFP module reference circuit: `Docs/SFP-M2-T.pdf`, page 6
 - [JLCPCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities): CNC routing ±0.2 mm regular, ±0.1 mm precision
 - [TAJA106K016RNJ at JLCPCB](https://jlcpcb.com/partdetail/KyoceraAVX-TAJA106K016RNJ/C7171)
+- Würth 744762368A (WE-RFI 1008, 6.8 µH ±5 %, 165 mA, 2.8 Ω max): distributor listing at [RS](https://uk.rs-online.com/web/p/surface-mount-inductors/8007797); confirm against Würth's datasheet
+- Altium DRC report, Aug 28 14:29 run: the RX_LOS clearance hit (item 5)
