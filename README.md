@@ -11,7 +11,9 @@ coax side and the host PC runs the bit-error test in software over its NIC/SFP.
 Designed in **Altium Designer**, fabbed at **JLCPCB** (4-layer), designed for **10 Gb/s**.
 
 > **Status (Dec 2026):** mk2 fabbed (Oct 2026) and brought up on 2026-12-02. Clean output at
-> **1G** with a 1000BASE-T copper module and a 1G ZX 1550 nm module. **10G is not yet tested.**
+> **1G** with a 1000BASE-T copper module and a 1G ZX 1550 nm module. On 2026-12-17 a pair of
+> **10GBASE-SR** modules ran board to board over fiber with a 456 MHz clock (0.91 Gb/s); clean
+> ~600 mV differential output with 10G-class edges. **10G data is not yet tested.**
 > Known mk2 issues: the SMA holes sit 0.010" too deep from the board edge (edge must be filed to
 > seat the connectors), and the LDO output cap may be outside the regulator's stable ESR range.
 > Fixes, open decisions and the 10G test plan are in
@@ -35,7 +37,7 @@ The CDR and the on-board laser driver / detector-TIA / TEC are **deferred to mk3
 | Item | Value |
 |---|---|
 | Layers | 4 (Signal / GND / 3V3 / cGND) |
-| Line rate | 10 Gb/s design; verified at 1.25 Gb/s so far |
+| Line rate | 10 Gb/s design; verified at 1.25 Gb/s so far (10G SR modules run; 10G data untested) |
 | Differential impedance | 100 Ω (SFP+ standard) |
 | Differential pairs (DC100) | coplanar, 0.108 mm width / 0.127 mm gap on L1 over L2 GND |
 | Single-ended fan-out to SMA (SC50) | coplanar, 0.226 mm width (deliberately ~47 Ω, return loss within tolerance) |
@@ -189,7 +191,7 @@ The full list for mk3, including which deferred blocks to add, is in
 - **mk1** — carrier concept proven, fully routed, DRC-clean.
 - **mk2** *(this)* — 10 Gb/s target; GCPW + stitching, two-ground architecture, cage/mount holes
   to chassis, impedance geometry locked, pairs length-matched. Fabbed Oct 2026; works at 1G;
-  10G test pending.
+  10G SR modules run end to end (Dec 17); 10G line-rate test pending.
 - **mk3** — mk2 fixes (SMA edge, JLC-assembled SFP connector, LDO output cap) plus whichever
   deferred blocks the research needs: CDR, laser driver, detector/TIA, TEC, MCU. Waiting on the
   laser/detector datasheets.

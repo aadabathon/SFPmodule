@@ -1,19 +1,24 @@
 # SFP+ carrier: mk3 prospect
 
-Dec 3, 2026 · draft for discussion with Rob
+Dec 3, 2026 · updated Dec 17 · draft for discussion with Rob
 
-mk2 passes signal at 1G. mk3 should fix five known problems, prove the channel at 10G, and add only the blocks from the June deck that Rob's research actually needs.
+mk2 passes signal at 1G, and 10G SR modules now run in it end to end. mk3 should fix five known problems, prove the channel at the full 10G line rate, and add only the blocks from the June deck that Rob's research actually needs.
 
 ## Where mk2 stands
 
-mk2 works at 1G. On Dec 2 Rob got clean output on the SMAs with two different 1G modules. 10G, the rate the board was built for, has not been tested yet.
+mk2 works at 1G. On Dec 2 Rob got clean output on the SMAs with two different 1G modules. On Dec 17 two mk2 boards ran a pair of 10G SR modules back to back over fiber. 10G data, the rate the board was built for, has not been tested yet.
 
 | Module | What drove it | RD+ amplitude | Edge |
 | --- | --- | --- | --- |
 | 1000BASE-T copper SFP | Its own auto-negotiation pattern | 339–342 mV | 143–150 ps rise |
 | 1G ZX, 1550 nm single-mode | 5 MHz pulse into TD+ | 462 mV | 280 ps fall |
+| 10GBASE-SR, 850 nm multimode, board to board (Dec 17) | 456 MHz square wave from the scope's Aux Out, single-ended into one TD SMA on board A; RD± read on board B | 301 mV per leg, about 600 mV differential | 77 ps rise, 80 ps fall (10–90%, scope included) |
 
-Those edges are set by the 1G modules, not the board. A 10G SFP+ edge is closer to 30 ps (one bit is 97 ps), so the traces have not been stressed yet.
+The 1G edges are set by the 1G modules, not the board. A 10G SFP+ edge is closer to 30 ps (one bit is 97 ps).
+
+The Dec 17 run put the first 10G-class edge through the board. About 600 mV differential sits inside the SFF-8431 module output range of 300–850 mV. Taking out the scope's own ~35 ps leaves about 69 ps 10–90% (roughly 45 ps 20–80%) for the module, RD traces, SMA and cable together; at 25 ps per sample the measurement can't split those apart. There is small ringing after each edge, and finding its source needs the saved waveform, not a photo. Bench photo: [mk2_10G-SR_bench_2026-12-17.jpg](../Screenshots/mk2_10G-SR_bench_2026-12-17.jpg).
+
+It is still not a 10G test. A 456 MHz square wave is a 1010 pattern at 0.91 Gb/s, with 1.1 ns to settle after every edge, so it can't show intersymbol interference or eye closure, and the TD side only carried 0.91 Gb/s. The 10G test below is still the gate.
 
 The SMAs only seated after Rob filed 0.040" off the SMA edge. The cause is our outline, not the fab (see the fix list). Rob's first board lost an SMA to a bad cable.
 
@@ -60,7 +65,7 @@ These are architecture calls, and each one changes the layout, so they need Rob 
 
 A 10G pass means a 10G link runs error-free through the board. A PC with a 10G SFP+ NIC can show that without a pattern generator. This is a proposal for Rob to weigh in on.
 
-1. Put a 10G SFP+ module (an 850 nm SR, like the June deck's example) in a mk2 board. Use a board filed only about 0.010", so the SMA launch is as designed.
+1. Put a 10G SFP+ module (an 850 nm SR, like the June deck's example) in a mk2 board. Use a board filed only about 0.010", so the SMA launch is as designed. *Modules in hand and running in mk2 as of Dec 17. Still missing: a 10.3125 Gb/s source, i.e. the NIC (or a BERT or FPGA transceiver board, if the lab has one).*
 2. Run fiber from the module to the NIC. A 10GBASE-R port usually transmits continuously, so RD± carries 10.3125 Gb/s even before link comes up.
 3. Scope RD± on the 12 GHz Infiniium. An eye diagram needs software clock recovery (the serial-data option). Without it, check edges and amplitude.
 4. Loop RD± back into TD± with a matched pair of short SMA cables. The module sends back what it received, and the NIC should report link up.

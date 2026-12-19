@@ -6,7 +6,7 @@ active deliverable), the board revision plan, and two deferred subsystems (FPGA 
 on-board MCU firmware) that are documented for future reference but are **not** in the current
 scope.
 
-Status (Dec 2026): mk2 fabbed and working at 1G; 10G not yet tested. mk3 scope is in
+Status (Dec 2026): mk2 fabbed and working at 1G; 10G SR modules run in it, but 10G data is not yet tested. mk3 scope is in
 [designs/mk3_prospect.md](designs/mk3_prospect.md). Where this document and README.md disagree on
 mk2 details, README.md is current.
 
@@ -84,8 +84,8 @@ through the prepreg.
   inherent SFP solder-mask slivers, cosmetic silkscreen, diff-pair length match). Validates the
   SFP-to-coax path and the overall layout.
 - **mk2 — fabbed Oct 2026, 10 Gb/s design.** Refined carrier; the task list below was the mk2
-  plan. Brought up 2026-12-02: clean output at 1G with copper and 1550 nm fiber modules; 10G
-  not yet tested.
+  plan. Brought up 2026-12-02: clean output at 1G with copper and 1550 nm fiber modules. 2026-12-17:
+  10GBASE-SR modules run board to board with a 0.91 Gb/s clock; 10G data not yet tested.
 - **mk3 — next.** mk2 fixes (SMA hole-to-edge, JLC-assembled SFP connector, LDO output cap),
   plus whichever of the deferred blocks the research needs: on-board laser driver and
   detector/TIA, CDR (e.g. SY87701L), MCU. Gated on the laser/detector part numbers and
