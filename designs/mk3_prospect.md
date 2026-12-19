@@ -1,8 +1,8 @@
 # SFP+ carrier: mk3 prospect
 
-Dec 3, 2026 · updated Dec 17 · draft for discussion with Rob
+Dec 3, 2026 · updated Dec 19 · draft for discussion with Rob
 
-mk2 passes signal at 1G, and 10G SR modules now run in it end to end. mk3 should fix five known problems, prove the channel at the full 10G line rate, and add only the blocks from the June deck that Rob's research actually needs.
+mk2 passes signal at 1G, and 10G SR modules now run in it end to end. mk3 should fix eight known problems, prove the channel at the full 10G line rate, and add only the blocks from the June deck that Rob's research actually needs.
 
 ## Where mk2 stands
 
@@ -39,7 +39,7 @@ Rob's June deck (SFPpcb.pptx) scoped a TX/RX board that bridges a standard SFP+ 
 
 ## mk3: fix what mk2 taught us
 
-Five fixes are known now, and none of them changes the architecture. Exact coordinates, parts and Altium steps are in [mk3_changes.md](mk3_changes.md).
+Eight fixes are known now, and none of them changes the architecture. The last three turned up when mk2 was ported to KiCad, and each one is confirmed in the Aug 28 fab files. Exact coordinates, parts and Altium steps are in [mk3_changes.md](mk3_changes.md).
 
 | Problem on mk2 | Cause | mk3 fix |
 | --- | --- | --- |
@@ -48,6 +48,9 @@ Five fixes are known now, and none of them changes the architecture. Exact coord
 | JLC audit failed with "drill file missing" | The fab zips held Gerbers only | Build the zip with `tools/jlc_package.py`, which checks drill, outline and SMA hole-to-edge |
 | LDO may oscillate (not yet seen on hardware) | The LD29150 wants 1 Ω or more of output-cap ESR (datasheet Fig. 18); C5 and C1 are both 10 µF X7R MLCCs on the LDO output | C5 → 10 µF tantalum, C1 → no-fit. First, scope the mk2 3.3 V rail. |
 | 0.13 mm spike at one outline corner | Left over from the same outline redraw | Clean up the outline |
+| Possible RX_LOS-to-GND short: on L3, a GND via sits 0.010 mm from the RX_LOS track | A clearance hit (rule 0.09 mm) that Altium's DRC flagged and that went to fab. A short would hold LOS low, and a data test wouldn't notice. | Move the via or the track. To check a mk2 board: with no module in, RX_LOS (J1 pin 8) should read 3.3 V; 0 V means a short. |
+| The board lists L1/L2 as a Würth 6.8 µH, 165 mA, 2.8 Ω inductor, not the schematic's 1 µH Murata | The part was changed in the schematic and never pushed to the board. mk2 got the right part only because its BOM was written by hand from the schematic. The C1 and C4 values on the board are stale too. | Push the schematic to the board, and check the generated JLC BOM before upload |
+| TX_DIS via pad 0.173 mm from the left edge | JLC's ±0.2 mm routing tolerance can clip the pad ring. The hole is 0.45 mm in, out of reach. | Move the via in at least 0.13 mm |
 
 Not a layout change: put SMA connector savers on every board, since a bad cable already killed one SMA.
 
