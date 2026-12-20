@@ -86,7 +86,8 @@ through the prepreg.
 - **mk2 — fabbed Oct 2026, 10 Gb/s design.** Refined carrier; the task list below was the mk2
   plan. Brought up 2026-12-02: clean output at 1G with copper and 1550 nm fiber modules. 2026-12-17:
   10GBASE-SR modules run board to board with a 0.91 Gb/s clock; 10G data not yet tested.
-- **mk3 — next.** mk2 fixes (SMA hole-to-edge, JLC-assembled SFP connector, LDO output cap),
+- **mk3 — next, laid out in KiCad 9.** mk2 fixes (SMA hole-to-edge, JLC-assembled SFP connector,
+  LDO output cap; done Dec 19),
   plus whichever of the deferred blocks the research needs: on-board laser driver and
   detector/TIA, CDR (e.g. SY87701L), MCU. Gated on the laser/detector part numbers and
   datasheets. See [designs/mk3_prospect.md](designs/mk3_prospect.md).
@@ -239,10 +240,11 @@ SFPmodule/
   README.md                  (current mk2 specs, BOM, design rules)
   architecture.md            (this file)
   Docs/                      (datasheets, original concept deck, MK2_BOM.xlsx)
-  designs/                   (mk1/mk2 review PDFs, mk3_prospect.md)
+  designs/                   (mk1/mk2 review PDFs, mk3_prospect.md, mk3_changes.md)
   Screenshots/               (renders, impedance-calculator screenshots)
   tools/jlc_package.py       (builds and checks the JLCPCB upload zip)
-  PCB_workdir/               (Altium project and fab outputs; not tracked)
+  tools/gerber_diff.py       (compares two sets of fab files layer by layer)
+  PCB_workdir/               (Altium mk2 project, KiCad port and mk3 working copy; not tracked)
 ```
 
 Not created yet: `rtl/` (FPGA BERT) and `fw/` (on-board MCU firmware), both deferred.

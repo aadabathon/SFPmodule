@@ -8,7 +8,8 @@ breaks the low-speed control/I²C pins out to an 8-pin header. Built for a free-
 comms experiment (long-wavelength / QCL) where an external laser and detector sit on the
 coax side and the host PC runs the bit-error test in software over its NIC/SFP.
 
-Designed in **Altium Designer**, fabbed at **JLCPCB** (4-layer), designed for **10 Gb/s**.
+mk1 and mk2 were designed in **Altium Designer**. mk3 is laid out in **KiCad 9**, starting from a port of mk2
+that matches its fab files layer by layer. Fabbed at **JLCPCB** (4-layer), designed for **10 Gb/s**.
 
 > **Status (Dec 2026):** mk2 fabbed (Oct 2026) and brought up on 2026-12-02. Clean output at
 > **1G** with a 1000BASE-T copper module and a 1G ZX 1550 nm module. On 2026-12-17 a pair of
@@ -16,7 +17,8 @@ Designed in **Altium Designer**, fabbed at **JLCPCB** (4-layer), designed for **
 > ~600 mV differential output with 10G-class edges. **10G data is not yet tested.**
 > Known mk2 issues: the SMA holes sit 0.010" too deep from the board edge (edge must be filed to
 > seat the connectors), and the LDO output cap may be outside the regulator's stable ESR range.
-> Fixes, open decisions and the 10G test plan are in
+> mk3's eight known fixes are done in the KiCad working copy (Dec 19); the list with measured results
+> is in [designs/mk3_changes.md](designs/mk3_changes.md). Open decisions and the 10G test plan are in
 > [designs/mk3_prospect.md](designs/mk3_prospect.md).
 
 ---
@@ -85,8 +87,8 @@ supply noise from the RX side.
 
 > The LD29150 datasheet (Fig. 18) wants roughly 1 Ω or more of output-cap ESR for stability;
 > mk2's C5 and C1 (both on the LDO output) are X7R MLCCs with milliohm ESR. Not yet seen to
-> oscillate on hardware — check the 3.3 V rail on a scope. mk3 fix: C5 → tantalum, C1 no-fit
-> (see [designs/mk3_changes.md](designs/mk3_changes.md)).
+> oscillate on hardware — check the 3.3 V rail on a scope. mk3 fix, done in KiCad: C5 → tantalum,
+> C1 no-fit (see [designs/mk3_changes.md](designs/mk3_changes.md)).
 
 ---
 
@@ -143,10 +145,13 @@ designs/       review PDFs for mk1/mk2, mk3_prospect.md (mk2 results, mk3 fixes,
                mk3_changes.md (exact mk3 fix list)
 Screenshots/   board renders and impedance-calculator screenshots
 tools/         jlc_package.py — builds and checks the JLCPCB upload zip
+               gerber_diff.py — compares two sets of Gerbers/drill files layer by layer
 architecture.md  system-level architecture and deferred subsystems
 ```
 
-The Altium project and its fab outputs live in `PCB_workdir/`, which is not tracked. Build the
+The design sources live in `PCB_workdir/`, which is not tracked: the Altium mk2 project and its fab
+outputs, the KiCad 9 port of mk2, and the KiCad mk3 working copy (with its own local git history).
+Build the
 JLCPCB zip with `python tools/jlc_package.py` — it checks that drill and every Gerber layer are
 present and from one run, the outline is closed, every drill hit is inside it, and the SMA holes
 sit at their datasheet distance from the edge.
@@ -161,14 +166,15 @@ keepout was edited to allow chassis-ground copper/traces there. Don't revert thi
 
 - Min clearance: 0.09 mm
 - Min trace width: 0.09 mm (pairs run 0.108 mm; SMA fan-out 0.226 mm)
-- Min drill: 0.15 mm; stitching vias 0.2 mm drill / 0.4 mm pad
-- Min annular ring: ≥ 0.13–0.15 mm
+- Vias: GND stitching 0.3 mm drill / 0.6 mm pad; signal 0.711 mm drill / 1.27 mm pad
+- Min annular ring: 0.15 mm (every via meets it)
 - Copper-to-board-edge: 0.3 mm (waived at the edge-launch SMA pads)
 - Order note: **impedance control ±10%** on the differential pairs
 
-Run DRC against these before regenerating fab outputs. Remaining DRC hits after a clean pass are
-cosmetic silkscreen and the by-design edge-launch SMA pads at the board edge (expected — waive).
-Then run `tools/jlc_package.py` before uploading.
+Run DRC against these before regenerating fab outputs. Every hit left on the KiCad mk3 board is a
+known one: mask bridges at the untented vias (as built on mk2), the waived cGND tracks through the
+cage keepout, Altium courtyard shapes, cosmetic silkscreen, and the edge-launch SMA pads at the
+board edge. Then run `tools/jlc_package.py` before uploading.
 
 ---
 
@@ -194,7 +200,8 @@ The full list for mk3, including which deferred blocks to add, is in
 - **mk2** *(this)* — 10 Gb/s target; GCPW + stitching, two-ground architecture, cage/mount holes
   to chassis, impedance geometry locked, pairs length-matched. Fabbed Oct 2026; works at 1G;
   10G SR modules run end to end (Dec 17); 10G line-rate test pending.
-- **mk3** — mk2 fixes (SMA edge, JLC-assembled SFP connector, LDO output cap) plus whichever
+- **mk3** — mk2 fixes (SMA edge, JLC-assembled SFP connector, LDO output cap; all done in KiCad,
+  Dec 19) plus whichever
   deferred blocks the research needs: CDR, laser driver, detector/TIA, TEC, MCU. Waiting on the
   laser/detector datasheets.
 

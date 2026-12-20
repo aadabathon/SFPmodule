@@ -1,8 +1,10 @@
-# Altium project and fab outputs stay local (build the JLC zip with tools/jlc_package.py)
+# Design sources (Altium mk2, KiCad port, KiCad mk3) and fab outputs stay local
+# (build the JLC zip with tools/jlc_package.py)
 PCB_workdir/*
 *.pptx
 
-# editor backups
+# editor backups and Python caches
+__pycache__/
 *~
 *.un~
 *.swp

@@ -1,6 +1,6 @@
 # SFP+ carrier: mk3 prospect
 
-Dec 3, 2026 · updated Dec 19 · draft for discussion with Rob
+Dec 3, 2026 · updated Dec 20 · draft for discussion with Rob
 
 mk2 passes signal at 1G, and 10G SR modules now run in it end to end. mk3 should fix eight known problems, prove the channel at the full 10G line rate, and add only the blocks from the June deck that Rob's research actually needs.
 
@@ -39,7 +39,7 @@ Rob's June deck (SFPpcb.pptx) scoped a TX/RX board that bridges a standard SFP+ 
 
 ## mk3: fix what mk2 taught us
 
-Eight fixes are known now, and none of them changes the architecture. The last three turned up when mk2 was ported to KiCad, and each one is confirmed in the Aug 28 fab files. Exact coordinates, parts and Altium steps are in [mk3_changes.md](mk3_changes.md).
+Eight fixes are known now, and none of them changes the architecture. The last three turned up when mk2 was ported to KiCad, and each one is confirmed in the Aug 28 fab files. As of Dec 19, all eight are done: the board and BOM fixes in KiCad 9, the zip check in `tools/`. The KiCad copy of mk2 matches its Aug 28 fab files layer by layer, so mk3 work no longer needs Altium. Exact coordinates and measured results are in [mk3_changes.md](mk3_changes.md).
 
 | Problem on mk2 | Cause | mk3 fix |
 | --- | --- | --- |
