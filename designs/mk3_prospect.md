@@ -1,6 +1,6 @@
 # SFP+ carrier: mk3 prospect
 
-Dec 3, 2026 · updated Dec 20 · draft for discussion with Rob
+Dec 3, 2026 · updated Dec 29 · draft for discussion with Rob
 
 mk2 passes signal at 1G, and 10G SR modules now run in it end to end. mk3 should fix eight known problems, prove the channel at the full 10G line rate, and add only the blocks from the June deck that Rob's research actually needs.
 
@@ -33,7 +33,7 @@ Rob's June deck (SFPpcb.pptx) scoped a TX/RX board that bridges a standard SFP+ 
 | CDR | "We don't necessarily need CDR"; SY87701 cited for 1GbE | Not built | Depends on the free-space channel |
 | Clock out | On the block diagram | Not built | Comes with a CDR |
 | Module low-speed interface | I2C plus logic I/O per the SFP MSA | Built: 8-pin header (Vin, GND, SDA, SCL, TX_DIS, TX_FLT, RX_LOS, MOD_ABS) | |
-| Microcontroller and host control | USB from any easy microcontroller; I2C to the module | Not built | Rob's call |
+| Microcontroller and host control | USB from any easy microcontroller; I2C to the module | Not built | USB-C and an MCP2221A USB-to-I2C chip on the board, no microcontroller (Rob, Dec 29) |
 | Laser and detector control | TEC, bias, analog and digital control; deferred | Not built | Rob's call |
 | DC power distribution | Bias, cooler and logic power | Module only: 3.3 V LDO with SFF-8431 filtering | Grows with the control side |
 
@@ -54,6 +54,24 @@ Eight fixes are known now, and none of them changes the architecture. The last t
 
 Not a layout change: put SMA connector savers on every board, since a bad cable already killed one SMA.
 
+## mk3 scope from Rob, Dec 29
+
+A quick spin: the mk2 fixes above, plus a USB interface. The schematic is drafted in the KiCad project; layout hasn't started.
+
+- **USB:** an MCP2221A (SOIC) on the existing 3V3, SDA, SCL and GND nets, with a USB-C connector on every board. The board is still powered from the green header.
+- **Green header:** stays the same, so the I2C lines can be monitored there.
+- **Switches:** TX_Disable and Rate Select go to ground through switches, with pull-ups. Rate Select (pin 7) was a no-connect on mk2.
+- **Status LEDs:** TX_Fault, MOD_ABS and LOS through a buffer, plus a power light.
+
+**USB-C position:** Rob would like it on the edge opposite the SMAs if there's room. It needs 9.6 mm, and the gaps beside the header are 7.1 and 7.6 mm. A trial placement fits if the header moves 5.75 mm toward the SMAs.
+
+Still to settle with Rob:
+
+- [ ] Is moving the green header 5.75 mm OK?
+- [ ] USB-C shell: GND or cGND? A USB cable also ties signal GND to the PC, so settle this with the two ground questions below.
+- [ ] LEDs lit when healthy (as drafted) or on a fault? It's a swap to a pin-compatible buffer.
+- [ ] Module pin 9 is tied to GND. On SFP+ it is RS1, the transmit rate select. Leave it, or put it on a switch too?
+
 ## Decisions for Rob
 
 These are architecture calls, and each one changes the layout, so they need Rob before mk3 routing starts.
@@ -62,7 +80,7 @@ These are architecture calls, and each one changes the layout, so they need Rob 
 - [ ] One GND-to-cGND bond point, and where. mk2 has two optional through-holes near the cage, added at Rob's request.
 - [ ] Confirm the cGND pour through the cage keepout. The Samtec SFPK-SL keepout notes allow chassis ground there.
 - [ ] Wider traces with a larger coplanar gap: lower conductor loss and less sensitivity to etch, but it reopens the locked geometry.
-- [ ] Which of the June deck's deferred blocks (CDR, clock out, microcontroller, laser control) go on mk3, and which wait.
+- [x] Which of the June deck's deferred blocks go on mk3. *Dec 29: the USB-to-I2C link only. CDR, clock out and laser control were not in Rob's list.*
 
 ## Proving 10G
 
@@ -83,6 +101,6 @@ The June deck says what the board connects to, not what the research needs. Thes
 1. What are the experimental laser and detector? The deck mentions LWIR and TEC control. What wavelength, modulation bandwidth, drive level and impedance should we design for?
 2. What data rate does the free-space link target: 1.25 Gb/s, 10.3 Gb/s, or both?
 3. Will the free-space channel need a CDR or retimer to clean up jitter before the module?
-4. When should the microcontroller come in: host control over USB, module I2C, laser TEC and bias?
+4. When should a microcontroller come in for laser TEC and bias? (Host USB and module I2C are covered on mk3 by the MCP2221A.)
 5. What does a product-level board mean to you: who uses it, how is it powered, and what does it plug into?
 6. Fab plan for mk3: quantity, budget, timeline, and is JLC assembly OK on your account?

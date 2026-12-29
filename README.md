@@ -201,9 +201,9 @@ The full list for mk3, including which deferred blocks to add, is in
   to chassis, impedance geometry locked, pairs length-matched. Fabbed Oct 2026; works at 1G;
   10G SR modules run end to end (Dec 17); 10G line-rate test pending.
 - **mk3** — mk2 fixes (SMA edge, JLC-assembled SFP connector, LDO output cap; all done in KiCad,
-  Dec 19) plus whichever
-  deferred blocks the research needs: CDR, laser driver, detector/TIA, TEC, MCU. Waiting on the
-  laser/detector datasheets.
+  Dec 19) plus a USB-C port with an MCP2221A for module I²C, switches for TX_DIS and Rate Select,
+  and status LEDs (Rob, Dec 29; schematic drafted, layout not started). CDR, laser driver,
+  detector/TIA and TEC wait for a later board.
 
 ---
 

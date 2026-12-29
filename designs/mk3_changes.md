@@ -4,7 +4,7 @@ Dec 18, 2026 · updated Dec 19 · fixes that don't depend on Rob's architecture 
 
 Layout and schematic fixes, plus one in the fab flow. All numbers come from the mk2 fab outputs (Aug 28 run), the mk2 schematic and BOM, and the part datasheets. Items 5–7 turned up while porting mk2 to KiCad 9 and are checked against Altium's own outputs.
 
-mk3 layout work now happens in KiCad 9, in a working copy of the mk2 port that isn't in this repo yet. As of Dec 19, items 1, 2, 3, 5, 6 and 7 are done there. Each "Done in KiCad" note below is measured from that copy's fab outputs. The open architecture calls (SMA shell net, GND-to-cGND bond, trace geometry, deferred blocks) are listed in [mk3_prospect.md](mk3_prospect.md), not here.
+mk3 layout work now happens in KiCad 9, in a working copy of the mk2 port that isn't in this repo yet. As of Dec 19, items 1, 2, 3, 5, 6 and 7 are done there. Each "Done in KiCad" note below is measured from that copy's fab outputs. The open architecture calls (SMA shell net, GND-to-cGND bond, trace geometry, deferred blocks) are listed in [mk3_prospect.md](mk3_prospect.md), not here. So is the USB interface Rob added on Dec 29.
 
 | # | Fix | Change | Status |
 | --- | --- | --- | --- |
