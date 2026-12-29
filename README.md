@@ -121,7 +121,8 @@ separate stitching vias needed for the cage. Mounting holes are plated through-p
 
 ## Bill of Materials — key parts
 
-Full BOM: [Docs/MK2_BOM.xlsx](Docs/MK2_BOM.xlsx).
+Full mk2 BOM: [Docs/MK2_BOM.xlsx](Docs/MK2_BOM.xlsx). For mk3, see the appendix:
+[Docs/MK3_BOM_APPENDIX.xlsx](Docs/MK3_BOM_APPENDIX.xlsx) (parts added, and the mk2 parts that carry over).
 
 - **SFP+ cage + connector:** Samtec **SFPK-SL** — a kit that includes both the connector and the
   metal cage/shield (one part number). Order the plain `SFPK-SL` (not `-TR` reel) for one-offs.

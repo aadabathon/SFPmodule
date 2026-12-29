@@ -56,7 +56,7 @@ Not a layout change: put SMA connector savers on every board, since a bad cable 
 
 ## mk3 scope from Rob, Dec 29
 
-A quick spin: the mk2 fixes above, plus a USB interface. The schematic is drafted in the KiCad project; layout hasn't started.
+A quick spin: the mk2 fixes above, plus a USB interface. A draft is laid out and routed in the KiCad project at 100 × 84.75 mm; it still needs review before ordering. Parts: [MK3_BOM_APPENDIX.xlsx](../Docs/MK3_BOM_APPENDIX.xlsx).
 
 - **USB:** an MCP2221A (SOIC) on the existing 3V3, SDA, SCL and GND nets, with a USB-C connector on every board. The board is still powered from the green header.
 - **Green header:** stays the same, so the I2C lines can be monitored there.
