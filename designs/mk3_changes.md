@@ -1,20 +1,22 @@
-# SFP+ carrier: mk3 change list (known fixes)
+# SFP+ carrier: mk2 problems and their mk3 fixes
 
-Dec 18, 2026 · updated Dec 19 · fixes that don't depend on Rob's architecture decisions
+Dec 18, 2026 · updated Dec 30 · fixes that don't depend on Rob's architecture decisions
 
 Layout and schematic fixes, plus one in the fab flow. All numbers come from the mk2 fab outputs (Aug 28 run), the mk2 schematic and BOM, and the part datasheets. Items 5–7 turned up while porting mk2 to KiCad 9 and are checked against Altium's own outputs.
 
-mk3 layout work now happens in KiCad 9, in a working copy of the mk2 port that isn't in this repo yet. As of Dec 19, items 1, 2, 3, 5, 6 and 7 are done there. Each "Done in KiCad" note below is measured from that copy's fab outputs. The open architecture calls (SMA shell net, GND-to-cGND bond, trace geometry, deferred blocks) are listed in [mk3_prospect.md](mk3_prospect.md), not here. So is the USB interface Rob added on Dec 29.
+This page covers only the mk2 problems. What mk3 adds (USB, switches, LEDs, the wider board) and the decisions still open are in [mk3_prospect.md](mk3_prospect.md).
 
-| # | Fix | Change | Status |
+**How to read it:** the fixes were first made on Dec 19, on a mk3 layout that was still 58 mm wide. The "Done in KiCad (Dec 19)" notes below describe and measure that layout. On Dec 29 the board grew to 100 × 84.75 mm, and everything except the TD/RD pairs, the SMAs and the module connector was re-placed or re-routed. The table shows where each fix stands on that current board, checked in its KiCad files on Dec 30.
+
+| # | Fix | Change | On the current board |
 | --- | --- | --- | --- |
-| 1 | SMA edge and corner spike | Redraw the outline as a rectangle with the SMA edge at y = 109.750 | Done in KiCad; checker passes, SMA legs at 4.570 mm |
-| 2 | LDO output capacitance | C5 → 10 µF tantalum, C1 → no-fit | Done in KiCad; still scope a mk2 3.3 V rail |
-| 3 | JLC assembles the board | Clean up part parameters, add LCSC numbers, output BOM + CPL | Done in KiCad; check J1, C5 and U1 in JLC's placement preview |
+| 1 | SMA edge and corner spike | Redraw the outline as a rectangle with the SMA edge at y = 109.750 | Done. SMA edge still at y = 109.750, legs at 4.570 mm. The outline is now 100 × 84.75 mm with 1.5 mm corners |
+| 2 | LDO output capacitance | C5 → 10 µF tantalum, C1 → no-fit | Done. C5 moved next to H1; C1 is still not fitted. Still scope a mk2 3.3 V rail |
+| 3 | JLC assembles the board | Clean up part parameters, add LCSC numbers, output BOM + CPL | Done, now 52 parts. J1 was out of stock at JLC on Dec 29. Check J1, C5, D1–D6 and the ICs in JLC's placement preview |
 | 4 | Drill missing from the fab zip | `tools/jlc_package.py` builds and checks the zip | Done; checker now enforces the mk3 SMA target |
-| 5 | GND via 0.010 mm from RX_LOS on L3 | Move the via or the L3 track to clear the 0.09 mm rule | Done in KiCad (gap 0.173 mm); check a mk2 board for a short |
-| 6 | Board says L1/L2 are a 6.8 µH Würth part | Push the schematic's 1 µH Murata part to the board; fix the C1/C4 values | Done in KiCad |
-| 7 | TX_DIS via 0.173 mm from the left edge | Move it in at least 0.13 mm | Done in KiCad (pad 0.465 mm from the edge) |
+| 5 | GND via 0.010 mm from RX_LOS on L3 | Move the via or the L3 track to clear the 0.09 mm rule | Done. RX_LOS was re-routed; nearest via is now 0.2 mm away. Still check a mk2 board for a short |
+| 6 | Board says L1/L2 are a 6.8 µH Würth part | Push the schematic's 1 µH Murata part to the board; fix the C1/C4 values | Done, unchanged |
+| 7 | TX_DIS via 0.173 mm from the left edge | Move it in at least 0.13 mm | Done. TX_DIS was re-routed; the via nearest any board edge now has 1.55 mm to spare |
 
 ## 1. Board outline: SMA edge and corner spike
 
@@ -26,7 +28,7 @@ One outline edit fixes both: the SMA hole depth and the leftover spike.
 - Outline: x = 25.000 to 82.981, y = 25.000 to 110.090, plus a spike at the top-right corner: (82.9124, 110.090) → (83.0394, 109.963) → (82.9810, 109.9046).
 - Holes to routed edge: 4.910 mm against Würth's 4.67 ± 0.05 mm. That 0.24 mm interference is why the SMAs wouldn't seat until the edge was filed.
 
-**mk3:** the outline becomes the rectangle (25.000, 25.000) to (82.981, 109.750). Holes to edge: 4.570 mm. The board goes from 58.039 × 85.090 mm to 57.981 × 84.750 mm. Both spike segments sit above y = 109.750, so they're gone.
+**mk3:** the outline becomes the rectangle (25.000, 25.000) to (82.981, 109.750). Holes to edge: 4.570 mm. The board goes from 58.039 × 85.090 mm to 57.981 × 84.750 mm (since Dec 29 the right edge is at x = 125.000, so 100 × 84.75 mm). Both spike segments sit above y = 109.750, so they're gone.
 
 **Why 4.57 and not Würth's 4.67:** JLC's regular CNC routing tolerance is ±0.2 mm (±0.1 mm on the precision tier). An edge routed long stops the connector seating, which is a hard failure; an edge routed short only leaves a small gap at the launch, which is a soft one. With the 0.10 mm bias:
 
@@ -49,7 +51,7 @@ Rob's mk2 board measured on nominal (3.350" designed, 3.350" measured), so the t
 - **DRC:** the only new hits are the 12 SMA pads overhanging the edge by the intended 0.10 mm.
 - **`tools/jlc_package.py` on the KiCad outputs:** 4 outline segments, 57.981 × 84.750 mm, SMA legs at 4.570 mm, 0 FAIL. The one WARN is KiCad's decimal drill format, which has no zero-suppression header and doesn't need one.
 
-**Still open, the full repour:** a KiCad refill isn't identical to Altium's pour. It connects the GND stitching vias solid instead of through thermal spokes, which is fine for stitching. It also pours right up to the J1 keepout edges and closer to the cage's two locating-peg holes. Before fab, decide whether to accept that copper or add keepouts to match mk2.
+**Full repour, done Dec 29:** all zones on the current board were refilled in KiCad. That isn't identical to Altium's pour. It connects the GND stitching vias solid instead of through thermal spokes, which is fine for stitching. It also pours right up to the J1 keepout edges and ran copper up to the cage's and USB-C's locating-peg holes; since Dec 30 a 0.2 mm hole clearance rule keeps it back.
 
 ## 2. LDO output capacitance
 
@@ -102,6 +104,8 @@ If JLC places J1, it might as well place everything. JLC needs two files: a BOM 
 - **U1:** the leads are at −x and the GND tab at +x at 0°.
 - **S1–S4:** their CPL centres sit 1.81 mm off the board, because the SMA bodies overhang the edge. That doesn't matter if you solder them yourself.
 
+This table covers the parts carried over from mk2. The parts mk3 adds are in [MK3_BOM_APPENDIX.xlsx](../Docs/MK3_BOM_APPENDIX.xlsx).
+
 | Designator | Part | LCSC | Class, JLC stock (Dec 19) | Notes |
 | --- | --- | --- | --- | --- |
 | C5 | TAJA106K016RNJ (Kyocera AVX), 10 µF 16 V tantalum, case A | [C7171](https://jlcpcb.com/partdetail/KyoceraAVX-TAJA106K016RNJ/C7171) | Basic, 866,147 | New part (section 2) |
@@ -111,8 +115,8 @@ If JLC places J1, it might as well place everything. JLC needs two files: a BOM 
 | R1–R5 | RC1206FR-0710KL (Yageo), 10 kΩ 1 % 1206 | [C132649](https://www.lcsc.com/product-detail/C132649.html) | Extended, 2,786,125 | |
 | L1, L2 | DFE252012P-1R0M=P2 (Murata), 1 µH 1008 | [C882955](https://www.lcsc.com/product-image/C882955.html) | Extended, 15,452 | Not the DFE252012**PD** variant. Board fields fixed (item 6) |
 | U1 | LD29150DT33R (ST), DPAK | [C155674](https://lcsc.com/product-detail/Voltage-Regulators-Linear-Low-Drop-Out-LDO-Regulators_STMicroelectronics-LD29150DT33R_C155674.html) | Extended, 534 | |
-| J1 | Samtec SFPK-SL, cage + connector kit | [C20691304](https://lcsc.com/product-detail/Edgeboard-Connectors_Samtec-SFPK-SL_C20691304.html) | Extended, 5 | Through-hole solder posts. Only 5 in stock; otherwise JLC global sourcing from DigiKey |
-| S1–S4 | Würth 60312202111562 SMA | not on LCSC | – | Global sourcing, or solder them yourself after delivery (easy, and JLC handling of edge-launch parts is unverified) |
+| J1 | Samtec SFPK-SL, cage + connector kit | [C20691304](https://lcsc.com/product-detail/Edgeboard-Connectors_Samtec-SFPK-SL_C20691304.html) | Extended, 5 | Through-hole solder posts. 5 in stock on Dec 19, 0 on Dec 30. JLC takes pre-orders from 2 pieces |
+| S1–S4 | Würth 60312202111562 SMA | not on LCSC | – | Buy from [Newark](https://www.newark.com/wurth-elektronik/60312202111562/rf-conn-sma-jack-50-ohm-end-launch/dp/26AM2061) (24 on Dec 30, minimum 1) and solder them yourself after delivery (easy, and JLC handling of edge-launch parts is unverified) |
 | H1 | Phoenix Contact 1755794, 8-pin 5.08 mm through-hole | [C480562](https://jlcpcb.com/partdetail/C480562) | Extended, 561 | On LCSC after all; the Dec 18 list was wrong. JLC fits it, or deselect it at upload and solder it yourself |
 
 **Cost:** C5 is the only basic part, and JLC charges a setup fee for each different extended part. A search turned up basic equivalents for C2/C3 (C24497), C4 (C1848) and R1–R5 (C17902). Switching would drop three of those fees. None of them is checked in detail or switched yet.

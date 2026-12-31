@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-jlc_package.py -- build and sanity-check a JLCPCB fab zip from Altium outputs.
+jlc_package.py -- build and sanity-check a JLCPCB fab zip from KiCad or Altium outputs.
 
-No Altium needed: reads the Gerber (RS-274X) and Excellon files directly. Stdlib only.
+No CAD tool needed: reads the Gerber (RS-274X) and Excellon files directly. Stdlib only.
 
-  python tools/jlc_package.py                        # check + build from the default output folder
-  python tools/jlc_package.py "<Project Outputs dir>" [--out DIR] [--check-only] [--force]
+  python tools/jlc_package.py                        # check + build from the mk3 KiCad fab folder
+  python tools/jlc_package.py "<fab output dir>" [--out DIR] [--check-only] [--force]
   python tools/jlc_package.py upload.zip             # audit an existing zip (never rewrites it)
 
-Input folder: an Altium "Project Outputs for <project>" folder with Gerber/ and NC Drill/
+Input folder: a KiCad fab folder, or an Altium "Project Outputs for <project>" folder with Gerber/ and NC Drill/
 subfolders (or one folder holding everything). The zip it writes is flat and holds only the
 fab layers + Excellon drill. Reports, BOM, drill drawings and extra mechanical layers are
 left out. The zip name carries the output run's timestamp, not the packaging time.
@@ -33,7 +33,7 @@ import zipfile
 from dataclasses import dataclass
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_INPUT = os.path.join(REPO, 'PCB_workdir', 'PCB_Project', 'Project Outputs for SFP_Project')
+DEFAULT_INPUT = os.path.join(REPO, 'PCB_workdir', 'mk3_KiCad', 'fab')
 
 # (label, hole diameter mm, hole-centre-to-board-edge distance mm, tolerance mm)
 # Wurth asks for 4.67 +/- 0.05. mk3 targets 0.10 mm less: JLC's regular CNC routing tolerance
@@ -335,7 +335,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('input', nargs='?', default=DEFAULT_INPUT,
-                    help='Altium output folder, or an existing .zip to audit')
+                    help='KiCad or Altium fab output folder, or an existing .zip to audit (default: mk3 fab)')
     ap.add_argument('--out', help='folder for the zip (default: the input folder)')
     ap.add_argument('--check-only', action='store_true', help='run the checks, write nothing')
     ap.add_argument('--force', action='store_true', help='write the zip even if checks FAIL')

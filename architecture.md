@@ -6,9 +6,10 @@ active deliverable), the board revision plan, and two deferred subsystems (FPGA 
 on-board MCU firmware) that are documented for future reference but are **not** in the current
 scope.
 
-Status (Dec 2026): mk2 fabbed and working at 1G; 10G SR modules run in it, but 10G data is not yet tested. mk3 scope is in
-[designs/mk3_prospect.md](designs/mk3_prospect.md). Where this document and README.md disagree on
-mk2 details, README.md is current.
+Status (Dec 30, 2026): mk2 is built and working at 1G; 10G SR modules run in it, but 10G data is not yet
+tested. mk3 is the current design: routed at 100 × 84.75 mm, reviewed Dec 30, not ordered yet. Its scope and open
+decisions are in [designs/mk3_prospect.md](designs/mk3_prospect.md). Where this document and README.md
+disagree on board details, README.md is current.
 
 ---
 
@@ -36,7 +37,7 @@ Key architectural facts (current):
   present setup.
 - **The carrier board is a media/interface board**, not a compute board. It holds the SFP
   module, powers it, and breaks its two interfaces out: high-speed data to coax, low-speed
-  control to a header.
+  control to a header and, on mk3, to USB-C, switches and LEDs.
 - **The laser and detector are off-board**, each with their own power supplies, reached over
   SMA coax. On-board integration of these is a possible future revision (see Deferred, below).
 - **Line rate target: 10 Gb/s** (SFP+, 100 Ω differential).
@@ -49,25 +50,30 @@ Key architectural facts (current):
 
 Provide a standard, characterized SFP interface to the experiment: hold the module, supply
 filtered power, route the high-speed pairs out to coax for the laser/detector, and expose the
-low-speed control/management pins on a header so any host or dev board can manage the module.
+low-speed control/management pins so a PC (over USB on mk3) or any dev board on the header can manage
+the module.
 
 ### Blocks
 
 - **SFP cage / connector** — Samtec SFPK-SL (solder, edge-mount; body overhangs the board edge).
-- **Power** — Vin in through the header, regulated to 3.3 V by an ST LD29150DT33 LDO (U1), then
-  split through a pi-filter (L1/L2 series inductors, C1 bulk, C2/C3 bypass) into the module's
-  VccT and VccR to isolate TX-side supply noise from the RX-side supply.
+- **Power** — Vin in through the header, through a series protection diode (D6, mk3), regulated to
+  3.3 V by an ST LD29150DT33 LDO (U1), then split by L1/L2 with C2/C3 bypass caps into the module's
+  VccT and VccR to isolate TX-side supply noise from the RX-side supply. USB does not power the board.
 - **High-speed data** — the two differential pairs (TD±, RD±) route from the cage to four SMA
   coax connectors, which carry the signals out to the experimental laser and detector.
 - **Low-speed control** — TX_DISABLE, TX_FAULT, RX_LOS, MOD_ABS, and the I2C bus (SCL/SDA, with
   pull-ups) break out to an 8-pin header (H1: Vin, GND, SDA, SCL, TX_DIS, TX_FLT, RX_LOS,
-  MOD_ABS). Any host/dev board plugs in here to manage the module. No MCU on the board.
-- **Ground** — all VeeT/VeeR/SHIELD pins tie to the ground plane/pours; not individually routed.
+  MOD_ABS). Any host/dev board plugs in here to manage the module.
+- **USB and front panel (mk3)** — USB-C (J2) with an MCP2221A USB-to-I2C bridge (U2) on the same
+  SDA/SCL; a LASER switch on TX_DISABLE; a RATE switch on RS0 and RS1; five status LEDs, with the module's
+  status lines buffered by U3. The bridge is fixed-function: still no programmable MCU on the board.
+- **Ground** — VeeT/VeeR pins tie to signal GND (L2). The cage shield pins tie to chassis ground
+  (cGND, L4). The two are kept apart on the board; see README.md.
 
 ### Stackup (4-layer)
 
 4 layers, required at 10 Gb/s for controlled 100 Ω differential impedance and a continuous
-ground reference under the high-speed pairs. mk2 uses **Signal / GND / 3V3 / cGND** on the
+ground reference under the high-speed pairs. mk2 and mk3 use **Signal / GND / 3V3 / cGND** on the
 JLCPCB 4-layer stackup (see README.md). The two candidates considered before that:
 
 - **Signal / GND / PWR / Signal** — textbook high-speed stackup (Rob's/Grok's suggestion).
@@ -86,13 +92,14 @@ through the prepreg.
 - **mk2 — fabbed Oct 2026, 10 Gb/s design.** Refined carrier; the task list below was the mk2
   plan. Brought up 2026-12-02: clean output at 1G with copper and 1550 nm fiber modules. 2026-12-17:
   10GBASE-SR modules run board to board with a 0.91 Gb/s clock; 10G data not yet tested.
-- **mk3 — next, laid out in KiCad 9.** mk2 fixes (SMA hole-to-edge, JLC-assembled SFP connector,
-  LDO output cap; done Dec 19),
-  plus whichever of the deferred blocks the research needs: on-board laser driver and
-  detector/TIA, CDR (e.g. SY87701L), MCU. Gated on the laser/detector part numbers and
-  datasheets. See [designs/mk3_prospect.md](designs/mk3_prospect.md).
+- **mk3 — current design, KiCad 9, not ordered.** The mk2 fixes (SMA hole-to-edge, JLC-assembled SFP
+  connector, LDO output cap and others) plus the scope Rob set on Dec 29: USB-C with an MCP2221A for
+  module I2C, switches for TX_DISABLE and rate select, and status LEDs. Routed at 100 × 84.75 mm. The high-speed
+  pairs, SMAs and module connector are where they were on mk2. See [designs/mk3_prospect.md](designs/mk3_prospect.md).
+- **Later board.** On-board laser driver and detector/TIA, CDR (e.g. SY87701L) and an MCU, as the
+  research needs them. Gated on the laser/detector part numbers and datasheets.
 
-### mk2 Task List
+### mk2 Task List (done; kept for reference)
 
 1. **Rebuild the SFP footprint** to match Samtec's recommended PCB layout drawing. The
    library/auto-generated footprint carried an over-restrictive multi-layer keepout (blocking
@@ -112,7 +119,7 @@ through the prepreg.
 
 ---
 
-## Deferred: On-Board Laser / Detector Integration (mk3)
+## Deferred: On-Board Laser / Detector Integration (after mk3)
 
 Rob's stated ideal is to eventually host the laser and detector on the same board so a single
 control point (one microcontroller) manages the module, laser, and detector, including TEC
@@ -206,8 +213,8 @@ bert_top.sv            — top level; wires blocks, instantiates GT wrapper
 
 ## Deferred / Optional: On-Board MCU Firmware
 
-**Status: not in current scope.** mk1/mk2 break the low-speed control out to a header rather than
-placing an MCU on the board; management is handled by the host or a plugged-in dev board. This
+**Status: not in current scope.** mk1/mk2 break the low-speed control out to a header, and mk3 adds a
+fixed-function USB-to-I2C bridge (MCP2221A), so the PC or a plugged-in dev board manages the module. This
 section applies only if a future revision populates an on-board MCU (or if a dev board on the
 header runs this firmware). Follows the SFF MSA hot-plug model.
 
@@ -237,24 +244,25 @@ FAULT  --(operator reset)-----------------> INIT
 
 ```
 SFPmodule/
-  README.md                  (current mk2 specs, BOM, design rules)
+  README.md                  (mk3 design and mk2 results: specs, BOM, design rules)
   architecture.md            (this file)
-  Docs/                      (datasheets, original concept deck, MK2_BOM.xlsx)
+  Docs/                      (datasheets, original concept deck, MK2_BOM.xlsx, MK3_BOM_APPENDIX.xlsx)
   designs/                   (mk1/mk2 review PDFs, mk3_prospect.md, mk3_changes.md)
   Screenshots/               (renders, impedance-calculator screenshots)
   tools/jlc_package.py       (builds and checks the JLCPCB upload zip)
   tools/gerber_diff.py       (compares two sets of fab files layer by layer)
-  PCB_workdir/               (Altium mk2 project, KiCad port and mk3 working copy; not tracked)
+  PCB_workdir/               (mk3_KiCad = current design; mk2 Altium/KiCad references; not tracked)
 ```
 
 Not created yet: `rtl/` (FPGA BERT) and `fw/` (on-board MCU firmware), both deferred.
 
 ## Scope Boundaries
 
-- **Active:** the carrier board (mk2, 10 Gb/s). PC is the host; the carrier is interface/media only.
-- The carrier handles power, high-speed coax breakout, and low-speed control breakout — no
-  compute (no FPGA, no MCU, no clock gen) on the board.
-- **Deferred:** on-board laser/detector (mk3, gated on part data + reference design); CDR
+- **Active:** the carrier board (order mk3; 10G test on mk2). PC is the host; the carrier is
+  interface/media only.
+- The carrier handles power, high-speed coax breakout, and low-speed control over the header, USB and
+  switches — no compute (no FPGA, no programmable MCU, no clock gen) on the board.
+- **Deferred:** on-board laser/detector (after mk3, gated on part data + reference design); CDR
   footprint provision; FPGA BERT engine (only if PC-host is replaced); on-board MCU firmware
   (only if an MCU is populated).
 - Sequencing for any BERT work, if pursued: IBERT before custom RTL; internal GT loopback before
